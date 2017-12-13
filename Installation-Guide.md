@@ -24,13 +24,54 @@ Please follow the steps below on how to setup u2 in your project.
    * Implement u2.Core.Contract.IBinder as part of an IoC binding module that has access to the IoC container instance.
      IBinder interface:
 
-`    public interface IBinder
-     {
-         void Add<TContract, TImplement>(bool isSingleton = false, Func<TImplement> func = null)
-             where TContract : class
-             where TImplement : TContract;
+```c#
+    public interface IBinder
+    {
+        void Add<TContract, TImplement>(bool isSingleton = false, Func<TImplement> func = null)
+            where TContract : class
+            where TImplement : TContract;
 
-         T Get<T>() where T : class;
+        T Get<T>() where T : class;
 
-         string Host { get; }
-     }`
+        string Host { get; }
+    }
+```
+   Use Ninject as our IoC example, you would need to implement IBinder in one of the NinjectModule as the following shows.
+
+```
+using Ninject;
+using Ninject.Extensions.Conventions;
+using Ninject.Modules;
+...
+using u2.Core.Contract;
+using u2.Fixture;
+...
+
+    public class WebModule : NinjectModule, IBinder
+    {
+        public override void Load()
+        {
+            // your normal Ninject binding here...
+
+            new BindConfig(this).Config<Site, UmbracoConfig, CacheConfig, MapBuild, CacheBuild>();
+        }
+
+        public void Add<TContract, TImplement>(bool isSingleton = false, Func<TImplement> func = null)
+            where TContract: class
+            where TImplement: TContract
+        {
+            var binding = func == null
+                ? Bind<TContract>().To<TImplement>()
+                : Bind<TContract>().ToMethod(context => func());
+            if (isSingleton)
+                binding.InSingletonScope();
+        }
+
+        public T Get<T>() where T : class
+        {
+            return Kernel?.Get<T>();
+        }
+
+        public string Host => HttpContext.Current.Request.Url.Host;
+    }
+```
