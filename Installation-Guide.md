@@ -15,7 +15,7 @@ Please follow the steps below on how to setup u2 in your project.
 
    There are 2 different approaches to setup u2 in your code, IoC or stand-alone. Although stand-alone approach works in an IoC environment, the IoC approach is the recommended way.
 
-   IoC
+   **IoC**
 
    If IoC is used throughout your project, do the following, we will use Ninject as the IoC, for other IoCs, the same steps applies.
 
@@ -134,7 +134,22 @@ using u2.Fixture;
     }
 ```
 
-   Stand-alone
+   * Implement IRoot as the following, you may either make your class name the same as the root content type alias in Umbraco or explicitly specify the alias in your custom mapping.
+
+```c#
+    public class Root : CmsModel, IRoot
+    {
+        public string CacheName { get; set; }
+        public IEnumerable<string> Hosts { get; set; }
+
+        ...//other properties
+    }
+
+```
+   * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type. 
+
+
+   **Stand-alone**
 
    * Implement IUmbracoConfig.
 
@@ -207,5 +222,23 @@ using u2.Fixture;
     }
 
 ```
+
+   * Implement IRoot as the following, you may either make your class name the same as the root content type alias in Umbraco or explicitly specify the alias in your custom mapping.
+
+```c#
+    public class Root : CmsModel, IRoot
+    {
+        public string CacheName { get; set; }
+        public IEnumerable<string> Hosts { get; set; }
+
+        ...//other properties
+    }
+
+```
+   * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type.  
+
+3. Setup the mapping
+
+   *
 
 
