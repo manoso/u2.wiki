@@ -17,5 +17,20 @@ Please follow the steps below on how to setup u2 in your project.
 
    IoC
 
-   Although stand-alone approach works in a IoC environment, the IoC approach is the recommended way.
-   If IoC is used throughout your project
+   Although stand-alone approach works in an IoC environment, the IoC approach is the recommended way.
+   
+   If IoC is used throughout your project, do the following, we will use Ninject as the IoC, for other IoCs, the same 
+   approach applies
+   * Implement u2.Core.Contract.IBinder as part of an IoC binding module that has access to the IoC container instance.
+     IBinder interface:
+
+`    public interface IBinder
+     {
+         void Add<TContract, TImplement>(bool isSingleton = false, Func<TImplement> func = null)
+             where TContract : class
+             where TImplement : TContract;
+
+         T Get<T>() where T : class;
+
+         string Host { get; }
+     }`
