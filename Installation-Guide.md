@@ -21,6 +21,7 @@ Please follow the steps below on how to setup u2 in your project.
    
    If IoC is used throughout your project, do the following, we will use Ninject as the IoC, for other IoCs, the same 
    approach applies
+
    * Implement u2.Core.Contract.IBinder as part of an IoC binding module that has access to the IoC container instance.
      IBinder interface:
 
@@ -36,7 +37,8 @@ Please follow the steps below on how to setup u2 in your project.
         string Host { get; }
     }
 ```
-   Use Ninject as our IoC example, you would need to implement IBinder in one of the NinjectModule as the following shows.
+
+   Use Ninject as our IoC example, we would need to implement IBinder in one of the NinjectModules as the following shows.
 
 ```
 using Ninject;
@@ -53,6 +55,7 @@ using u2.Fixture;
         {
             // your normal Ninject binding here...
 
+            // The Config method from BindConfig type will config the bindings properly for us
             new BindConfig(this).Config<Site, UmbracoConfig, CacheConfig, MapBuild, CacheBuild>();
         }
 
