@@ -13,16 +13,71 @@ Please follow the steps below on how to setup u2 in your project.
 
 2. Set it up with you code.
 
-   There are 2 different approaches to setup u2 in your code, IoC or stand-alone.
+   There are 2 different approaches to setup u2 in your code, IoC or stand-alone. Although stand-alone approach works in an IoC environment, the IoC approach is the recommended way.
 
    IoC
 
-   Although stand-alone approach works in an IoC environment, the IoC approach is the recommended way.
-   
-   If IoC is used throughout your project, do the following, we will use Ninject as the IoC, for other IoCs, the same 
-   approach applies
+   If IoC is used throughout your project, do the following, we will use Ninject as the IoC, for other IoCs, the same steps applies.
 
-   * Implement u2.Core.Contract.IBinder as part of an IoC binding module that has access to the IoC container instance.
+   * Implement IUmbracoConfig.
+
+```c#
+    public interface IUmbracoConfig
+    {
+        string ExamineSearcher { get; }
+    }
+```
+     to get the ExamineSearcher name you would like to use, like the following:
+
+```c#
+    public class UmbracoConfig : IUmbracoConfig
+    {
+        public string ExamineSearcher { get; } = "ExternalSearcher";
+    }
+```
+
+   * Implement ICacheConfig.
+
+```c#
+    public interface ICacheConfig
+    {
+        int CacheInSeconds { get; }
+    }
+```
+     to get the default cache time in seconds, like the following:
+
+```c#
+    public class CacheConfig : ICacheConfig
+    {
+        public int CacheInSeconds { get; } = 600;
+    }
+```
+
+   * Implement IMapBuild and create a placeholder class as the following:
+
+```c#
+    public class MapBuild : IMapBuild
+    {
+        public void Setup(IRegistry registry)
+        {
+            //register your mapping later on.
+        }
+    }
+```
+
+   * Implement ICacheBuild and create a placeholder class as the following:
+
+```c#
+    public class CacheBuild : ICacheBuild
+    {
+        public void Setup(ICacheRegistry registry)
+        {
+            // register your caching later on.
+        }
+    }
+```
+
+   * Implement IBinder as part of an IoC binding module that has access to the IoC container instance.
      IBinder interface:
 
 ```c#
@@ -78,3 +133,79 @@ using u2.Fixture;
         public string Host => HttpContext.Current.Request.Url.Host;
     }
 ```
+
+   Stand-alone
+
+   * Implement IUmbracoConfig.
+
+```c#
+    public interface IUmbracoConfig
+    {
+        string ExamineSearcher { get; }
+    }
+```
+     to get the ExamineSearcher name you would like to use, like the following:
+
+```c#
+    public class UmbracoConfig : IUmbracoConfig
+    {
+        public string ExamineSearcher { get; } = "ExternalSearcher";
+    }
+```
+
+   * Implement ICacheConfig.
+
+```c#
+    public interface ICacheConfig
+    {
+        int CacheInSeconds { get; }
+    }
+```
+     to get the default cache time in seconds, like the following:
+
+```c#
+    public class CacheConfig : ICacheConfig
+    {
+        public int CacheInSeconds { get; } = 600;
+    }
+```
+
+   * Implement IMapBuild and create a placeholder class as the following:
+
+```c#
+    public class MapBuild : IMapBuild
+    {
+        public void Setup(IRegistry registry)
+        {
+            //register your mapping later on.
+        }
+    }
+```
+
+   * Implement ICacheBuild and create a placeholder class as the following:
+
+```c#
+    public class CacheBuild : ICacheBuild
+    {
+        public void Setup(ICacheRegistry registry)
+        {
+            // register your caching later on.
+        }
+    }
+```
+
+    * Add the following line of code to your Application_Start method as the following:
+
+```c#
+    public class WebApiApplication : UmbracoApplication
+    {
+        protected void Application_Start()
+        {
+            ...
+            Context.Init<Site>(new CacheConfig(), new UmbracoConfig(), new MapBuild(), new ResolverCacheBuild());
+        }
+    }
+
+```
+
+
