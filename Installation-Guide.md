@@ -204,12 +204,12 @@ using u2.Fixture;
     {
         public void Setup(ICacheRegistry registry)
         {
-            // register your caching later on.
+            // register your caching later on
         }
     }
 ```
 
-    * Add the following line of code to your Application_Start method as the following:
+   * Add the following line of code to your Application_Start method as the following:
 
 ```c#
     public class WebApiApplication : UmbracoApplication
@@ -237,8 +237,82 @@ using u2.Fixture;
 ```
    * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type.  
 
-3. Setup the mapping
+3. Register the mappings
 
-   *
+   * Register your mappings inside the MapBuild.Setup method like the following code shows.
 
+```c#
+    public class MapBuild : IMapBuild
+    {
+        public void Setup(IRegistry registry)
+        {
+            registry.Register<Site>()
+                .Map(root => root.Hosts, mapFunc: x => x.Split<string>());
+            ...
+        }
+    }
+```
 
+4. Register caching - Optional
+
+Objects mapped from CMS using u2 are cached automatically. However, you might want to cache data from other sources to link with your CMS objects, it can be done as the following code shows.
+
+```c#
+    public class CacheBuild : ICacheBuild
+    {
+        [Inject]
+        public IDataProvider DataProvider { get; set; }
+
+        public void Setup(ICacheRegistry registry)
+        {
+            registry.Add(DataProvider.Get<Products>);
+            ...
+        }
+    }
+```
+
+5. Finally, use it
+
+Same as how we set up u2, there are 2 approaches to use it in your code as well, IoC and Stand-aline context.
+
+IoC
+
+If an IoC is available in your project, use it to inject an ICache instance for you. Again we will use Ninject in our example.
+
+```c#
+    public class DataService
+    {
+        private readonly ICache _cache;
+
+        public DataService(ICache cache)
+        {
+            _cache = cache;
+        }
+    }
+```
+
+As we can see from the above code, IoC will inject the ICache instance via the constructor. Then we can use the ICache instance to get CMS objects in our instance methods like the following.
+
+```c#
+    public class DataService
+    {
+        private readonly ICache _cache;
+
+        public DataService(ICache cache)
+        {
+            _cache = cache;
+        }
+
+        // async version
+        public async Task<IEnumerable<View>> GetViews()
+        {
+            return await _cache.FetchAsync<View>().ConfigureAwait(false);
+        }
+
+        //sync version
+        public IEnumerable<View> GetViews()
+        {
+            return _cache.Fetch<View>();
+        }
+    }
+``` 
