@@ -1,6 +1,6 @@
 Please follow the steps below on how to setup u2 in your project.
 
-1. Install NuGet packages.
+## 1. Install NuGet packages.
 
    The following nuget packages are required to be installed into your project,
    * u2.Core
@@ -11,11 +11,11 @@ Please follow the steps below on how to setup u2 in your project.
 
    You may install just u2.Fixture, it depends on other u2 packages which will be installed automatically.
 
-2. Set it up with you code.
+## 2. Set it up with you code.
 
    There are 2 different approaches to setup u2 in your code, IoC or stand-alone. Although stand-alone approach works in an IoC environment, the IoC approach is the recommended way.
 
-   **IoC**
+###    IoC
 
    If IoC is used throughout your project, do the following, we will use Ninject as the IoC, for other IoCs, the same steps applies.
 
@@ -149,7 +149,7 @@ using u2.Fixture;
    * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type. 
 
 
-   **Stand-alone**
+###    Stand-alone
 
    * Implement IUmbracoConfig.
 
@@ -237,7 +237,7 @@ using u2.Fixture;
 ```
    * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type.  
 
-3. Register the mappings
+## 3. Register the mappings
 
    * Register your mappings inside the MapBuild.Setup method like the following code shows.
 
@@ -253,7 +253,7 @@ using u2.Fixture;
     }
 ```
 
-4. Register caching - Optional
+## 4. Register caching - Optional
 
 Objects mapped from CMS using u2 are cached automatically. However, you might want to cache data from other sources to link with your CMS objects, it can be done as the following code shows.
 
@@ -271,11 +271,11 @@ Objects mapped from CMS using u2 are cached automatically. However, you might wa
     }
 ```
 
-5. Finally, use it
+## 5. Finally, use it
 
 Same as how we set up u2, there are 2 approaches to use it in your code as well, IoC and Stand-aline context.
 
-IoC
+###     IoC
 
 If an IoC is available in your project, use it to inject an ICache instance for you. Again we will use Ninject in our example.
 
@@ -316,3 +316,23 @@ As we can see from the above code, IoC will inject the ICache instance via the c
         }
     }
 ``` 
+
+###     Stand-alone Context
+
+If IoC is not used throughout the project, you can use the static Context to access the ICache instance like the following.
+
+```c#
+    public class DataService
+    {
+        public async Task<IEnumerable<View>> GetViews()
+        {
+            return await Context.Cache.FetchAsync<View>().ConfigureAwait(false);
+        }
+
+        //sync version
+        public IEnumerable<View> GetViews()
+        {
+            return Context.Cache.Fetch<View>();
+        }
+    }
+```
