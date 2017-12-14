@@ -1,3 +1,5 @@
+Before starting, please be aware u2 requires your Umbraco contents stuctured in the following way. 
+
 Please follow the steps below on how to setup u2 in your project.
 
 ## 1. Install NuGet packages.
@@ -27,7 +29,7 @@ Please follow the steps below on how to setup u2 in your project.
         string ExamineSearcher { get; }
     }
 ```
-     to get the ExamineSearcher name you would like to use, like the following:
+     This is to get the ExamineSearcher name you would like to use. You may choose to hardcode it in your implementation like the following or read it from a config file.
 
 ```c#
     public class UmbracoConfig : IUmbracoConfig
@@ -44,7 +46,7 @@ Please follow the steps below on how to setup u2 in your project.
         int CacheInSeconds { get; }
     }
 ```
-     to get the default cache time in seconds, like the following:
+     Similar to IUmbracoConfig this is to get the default cache time in seconds. The following implementation hardcoded it.
 
 ```c#
     public class CacheConfig : ICacheConfig
@@ -77,8 +79,9 @@ Please follow the steps below on how to setup u2 in your project.
     }
 ```
 
-   * Implement IBinder as part of an IoC binding module that has access to the IoC container instance.
-     IBinder interface:
+   * Implement IBinder as part of an IoC binding module that has access to the IoC container.
+
+     The IBinder interface.
 
 ```c#
     public interface IBinder
@@ -93,7 +96,7 @@ Please follow the steps below on how to setup u2 in your project.
     }
 ```
 
-   Use Ninject as our IoC example, we would need to implement IBinder in one of the NinjectModules as the following shows.
+   The following example use Ninject as our IoC, we would need to implement IBinder in one of the NinjectModules.
 
 ```
 using Ninject;
@@ -209,7 +212,7 @@ using u2.Fixture;
     }
 ```
 
-   * Add the following line of code to your Application_Start method as the following:
+   * Add the following line of code to your Application_Start method to initialize the u2 context.
 
 ```c#
     public class WebApiApplication : UmbracoApplication
@@ -223,7 +226,7 @@ using u2.Fixture;
 
 ```
 
-   * Implement IRoot as the following, you may either make your class name the same as the root content type alias in Umbraco or explicitly specify the alias in your custom mapping.
+   * Implement IRoot, you may either make your class name the same as the root content type alias in Umbraco or explicitly specify the alias in your custom mapping.
 
 ```c#
     public class Root : CmsModel, IRoot
@@ -235,7 +238,7 @@ using u2.Fixture;
     }
 
 ```
-   * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type.  
+   * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type. CacheName field value must be a string contains numbers and letters only without any whitespaces and has to be unique for each root. Hosts field value is a comma separated list of host names that any web request has will come to this root.
 
 ## 3. Register the mappings
 
