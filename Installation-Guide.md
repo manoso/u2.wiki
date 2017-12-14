@@ -2,22 +2,22 @@ Please follow the steps below on how to setup u2 in your project.
 
 ## 1. Install NuGet packages.
 
-   The following nuget packages are required to be installed into your project,
+   To use u2, the following Nuget packages are required to be installed into your project,
    * u2.Core
    * u2.Caching
    * u2.Umbraco
    * u2.Umbraco.DataType
    * u2.Fixture
 
-   You may install just u2.Fixture, it depends on other u2 packages which will be installed automatically.
+   You may just install the u2.Fixture package, all other packages will be installed as dependencies.
 
 ## 2. Set it up with you code.
 
-   There are 2 different approaches to setup u2 in your code, IoC or stand-alone. Although stand-alone approach works in an IoC environment, the IoC approach is the recommended way.
+   There are 2 different approaches to setup u2 in your code, IoC or stand-alone. Although stand-alone also works in an IoC environment, the IoC approach is the recommended way.
 
 ###    IoC
 
-   If IoC is used throughout your project, do the following, we will use Ninject as the IoC, for other IoCs, the same steps applies.
+   Please follow the steps in this section if IoC is used throughout your project. We will use Ninject in our example.
 
    * Implement IUmbracoConfig.
 
