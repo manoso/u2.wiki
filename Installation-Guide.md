@@ -1,4 +1,18 @@
-Before starting, please be aware u2 requires your Umbraco contents stuctured in the following way. 
+Before starting, please be aware u2 requires your Umbraco contents to be structured in a certain way. That is every site managed by the Umbraco instance needs to have a single root node. All contents for the same site need to be placed under the site root node. 
+
+For example, the following diagram shows an Umbraco instance that manages 2 sites, Au and Nz. As we can see the there are 2 site root nodes created, Root AU and Root NZ. All contents for site Au should be under Root AU and all contents for site Nz should be under Root NZ.
+
+Content
+|
+->Root AU (site Au)
+|
+---> Contents for site Au
+|
+->Root NZ (site Nz)
+|
+---> Contents for site Nz
+
+Although u2 requires your contents to be structured in a certain way, it is NOT path-sensitive. This means you are free to move your contents within the same root nodes at any time and u2 can still retrieve them correctly.
 
 Please follow the steps below on how to setup u2 in your project.
 
