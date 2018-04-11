@@ -4,11 +4,11 @@ For example, the following diagram shows an Umbraco instance that manages 2 site
 
 Content<br/>
 |<br/>
-->Root AU (site Au)<br/>
+->site Au<br/>
 |<br/>
 ---> Contents for site Au<br/>
 |<br/>
-->Root NZ (site Nz)<br/>
+->site Nz<br/>
 |<br/>
 ---> Contents for site Nz<br/>
 
@@ -20,10 +20,8 @@ Please follow the steps below on how to setup u2 in your project.
 
    To use u2, the following Nuget packages are required to be installed into your project,
    * u2.Core
-   * u2.Caching
    * u2.Umbraco
    * u2.Fixture
-   * u2.Umbraco.DataType (Optional)
 
    You may just install the u2.Fixture package, all other packages will be installed as dependencies except u2.Umbraco.DataType which is optional.
 
