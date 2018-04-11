@@ -23,7 +23,7 @@ Please follow the steps below on how to setup u2 in your project.
    * u2.Umbraco
    * u2.Fixture
 
-   You may just install the u2.Fixture package, all other packages will be installed as dependencies except u2.Umbraco.DataType which is optional.
+   You may just install the u2.Fixture package, all other packages will be installed as dependencies.
 
 ## 2. Set it up with you code.
 
