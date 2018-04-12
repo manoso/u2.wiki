@@ -21,9 +21,8 @@ Please follow the steps below on how to setup u2 in your project.
    To use u2, the following Nuget packages are required to be installed into your project,
    * u2.Core
    * u2.Umbraco
-   * u2.Fixture
 
-   You may just install the u2.Fixture package, all other packages will be installed as dependencies.
+   You may just install the u2.Umbraco package, all other packages will be installed as dependencies.
 
 ## 2. Set it up with you code.
 
@@ -91,78 +90,7 @@ Please follow the steps below on how to setup u2 in your project.
     }
 ```
 
-   * Implement IBinder as part of an IoC binding module that has access to the IoC container.
-
-     The IBinder interface.
-
-```c#
-    public interface IBinder
-    {
-        void Add<TContract, TImplement>(bool isSingleton = false, Func<TImplement> func = null)
-            where TContract : class
-            where TImplement : TContract;
-
-        T Get<T>() where T : class;
-
-        string Host { get; }
-    }
-```
-
-   The following example use Ninject as our IoC, we would need to implement IBinder in one of the NinjectModules.
-
-```
-using Ninject;
-using Ninject.Extensions.Conventions;
-using Ninject.Modules;
-...
-using u2.Core.Contract;
-using u2.Fixture;
-...
-
-    public class WebModule : NinjectModule, IBinder
-    {
-        public override void Load()
-        {
-            // your normal Ninject binding here...
-
-            // The Config method from BindConfig type will config the bindings properly for us
-            new BindConfig(this).Config<Site, UmbracoConfig, CacheConfig, MapBuild, CacheBuild>();
-        }
-
-        public void Add<TContract, TImplement>(bool isSingleton = false, Func<TImplement> func = null)
-            where TContract: class
-            where TImplement: TContract
-        {
-            var binding = func == null
-                ? Bind<TContract>().To<TImplement>()
-                : Bind<TContract>().ToMethod(context => func());
-            if (isSingleton)
-                binding.InSingletonScope();
-        }
-
-        public T Get<T>() where T : class
-        {
-            return Kernel?.Get<T>();
-        }
-
-        public string Host => HttpContext.Current.Request.Url.Host;
-    }
-```
-
-   * Implement IRoot as the following, you may either make your class name the same as the root content type alias in Umbraco or explicitly specify the alias in your custom mapping.
-
-```c#
-    public class Root : CmsModel, IRoot
-    {
-        public string CacheName { get; set; }
-        public IEnumerable<string> Hosts { get; set; }
-
-        ...//other properties
-    }
-
-```
-   * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type. 
-
+   * Register the above interfaces and implementations with your IoC container.
 
 ###    Stand-alone
 
@@ -224,6 +152,8 @@ using u2.Fixture;
     }
 ```
 
+###  Both IoC and  Stand-alone
+
    * Add the following line of code to your Application_Start method to initialize the u2 context.
 
 ```c#
@@ -238,19 +168,19 @@ using u2.Fixture;
 
 ```
 
-   * Implement IRoot, you may either make your class name the same as the root content type alias in Umbraco or explicitly specify the alias in your custom mapping.
+   * Implement ISite, you may either make your class name the same as the root content type alias in Umbraco or explicitly specify the alias in your custom mapping.
 
 ```c#
-    public class Root : CmsModel, IRoot
+    public class Site : CmsModel, ISite
     {
-        public string CacheName { get; set; }
+        public string SiteName { get; set; }
         public IEnumerable<string> Hosts { get; set; }
 
         ...//other properties
     }
 
 ```
-   * Go to your Umbraco backoffice and add 2 textstring fields using "CacheName" and "Hosts" as aliases to the root content type. CacheName field value must be a string contains numbers and letters only without any whitespaces and has to be unique for each root. Hosts field value is a comma separated list of host names that any web request has will come to this root.
+   * Go to your Umbraco backoffice and add 2 textstring fields using "SiteName" and "Hosts" as aliases to the site content type. SiteName field value must be a string contains numbers and letters only without any whitespaces and has to be unique for each site. Hosts field value is a comma separated list of host names that any web request has will come to this root.
 
 ## 3. Register the mappings
 
@@ -262,7 +192,7 @@ using u2.Fixture;
         public void Setup(IRegistry registry)
         {
             registry.Register<Site>()
-                .Map(root => root.Hosts, mapFunc: x => x.Split<string>());
+                .Map(site => site.Hosts, mapFunc: x => x.Split<string>());
             ...
         }
     }
