@@ -162,7 +162,7 @@ Please follow the steps below on how to setup u2 in your project.
         protected void Application_Start()
         {
             ...
-            Context.Init<Site>(new CacheConfig(), new UmbracoConfig(), new MapBuild(), new ResolverCacheBuild());
+            Context.Init<Site>(new CacheConfig(), new UmbracoConfig(), new MapBuild(), new CacheBuild());
         }
     }
 
